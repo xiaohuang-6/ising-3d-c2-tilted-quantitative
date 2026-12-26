@@ -1,0 +1,83 @@
+{
+  "claim": "partial result",
+  "collection_block": "ising-3d/C2",
+  "double_run_byte_identical": true,
+  "files": {
+    "LICENSE": {
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "README.md": {
+      "bytes": 6415,
+      "sha256": "da07a836ce53978d1bacde7f3838d4b99d6ab5678f7fe32220e5cd428c57ab01"
+    },
+    "check_output.txt": {
+      "bytes": 3629,
+      "sha256": "b6c85e65b8b5acdb91824916d4c5218bc2292f926990ffb145393dee992090ee"
+    },
+    "consequences.md": {
+      "bytes": 6940,
+      "sha256": "33510ac8a57573bc01f1ba32d87ce62a5d73851446b545a47819629e2ea7bacf"
+    },
+    "data/cert_c2.json": {
+      "bytes": 18702,
+      "sha256": "7d96adb0b4e3d919d6ce93291a3c0c2a9307157e2c35d6d4c5930ef563e3c6be"
+    },
+    "data/contours_animals_20.json": {
+      "bytes": 456,
+      "sha256": "df8c8ef4f76c1c3044a407ec1a0c48fe5c483ea43368375a2f4d75c166052deb"
+    },
+    "data/contours_dfs_18.json": {
+      "bytes": 273,
+      "sha256": "684c0abbafcf4059ca55f5b1d53ec0faa70127368341aa4df69470695845fb1f"
+    },
+    "data/exact_finite_boxes.json": {
+      "bytes": 10897,
+      "sha256": "42a532562c0994ad8fa0eb0969c79e35b2d8ec4c5880e25b27a0eda742134296"
+    },
+    "literature.md": {
+      "bytes": 8833,
+      "sha256": "75a550ebb788ec25543369090ef596dbd200fceb76ba64d457afe4141dcb57dc"
+    },
+    "log.md": {
+      "bytes": 4362,
+      "sha256": "1d42f3520f9f211e8748f8b1c9b26e9af2c478a118c70ff8a6d7d089c27a8d8d"
+    },
+    "proof.md": {
+      "bytes": 59620,
+      "sha256": "c38560487e425afb1d0e4c2f333d718d346edb6c431c507288a74e63ae79f09c"
+    },
+    "src/certify_c2.py": {
+      "bytes": 83827,
+      "sha256": "66de94fb451cfb32183955ddef4442df3bd96b3c61d330c2067baf88af83d87f"
+    },
+    "src/enum_contours_animals.cpp": {
+      "bytes": 12565,
+      "sha256": "9e63eca40736286bb86909f2ffecf7695fd359d6e8300c59c8ba34a6105b05aa"
+    },
+    "src/enum_contours_dfs.cpp": {
+      "bytes": 19326,
+      "sha256": "806a1e8b5d68d09d76f65b78c3ffa8266de15b9895b5cf569aef1d0c44a642a9"
+    },
+    "src/exact_finite_boxes.py": {
+      "bytes": 28284,
+      "sha256": "720b2f69f0ada36bc4be52380abc731329a9510346bb9b7a8b9938d11d049431"
+    },
+    "src/verify_cert.py": {
+      "bytes": 14937,
+      "sha256": "a44a7b8c521070e421783286dee145079352df13d2863446d2948b846f5c4dd1"
+    },
+    "trace/events.jsonl": {
+      "bytes": 3937,
+      "sha256": "a3f13c42f355a89d21ededccfc020dbe7d4278a42cec008c31495fbcae83cc1e"
+    },
+    "verify.sh": {
+      "bytes": 2019,
+      "sha256": "e066802612135e52a1cf7a2101c3699f3a036e70ae632067304ef264c9b94beb"
+    }
+  },
+  "problem_id": "PC-012300",
+  "repo": "xiaohuang-6/ising-3d-c2-tilted-quantitative",
+  "tamper_tests_rejected": "16/16",
+  "verify_command": "PYTHONDONTWRITEBYTECODE=1 bash verify.sh"
+}

@@ -1,0 +1,52 @@
+# Quantitative Contour Gas, Height-Cutoff Bounds, Stiffness Certification, and Finite-Box Roughness for Tilted 3D Ising Interfaces
+
+Partial result for [Physics Commons PC-012300](https://openrsi.foundation/openrsi-physics/commons/p/PC-012300/) · Block C2 of the [3D Ising collection](https://openrsi.foundation/openrsi-physics/ising-3d/C2/).
+
+All theorems concern the **isotropic** unit-coupling finite-$\beta$ nearest-neighbor 3D Ising model $\mathbb{P}_{\beta,\Lambda}(\sigma) \propto \exp(-\beta \sum_{x \sim y} \mathbf{1}_{\{\sigma(x)\neq\sigma(y)\}})$ (so standard Ising inverse temperature is $\beta_{\mathrm{std}} = \beta/2$ and a single cube costs $6\beta$). Effective height models (SOS, HMSOS, dimers) are **never** substituted for the Ising model.
+
+## Headline Results
+
+- **Theorem 1 (Finite-box `PC-012300` reduction & explicit Fernández–Procacci contour gas):**
+  - Deterministic $K \equiv 1$ single-interface uniqueness, exact ground-state area $N_0(\Lambda_{L,M}, \theta)$, and exact droplet-filling bijection on the literal finite tilted-Dobrushin boxes of `PC-012300`, reducing the Dirichlet-GFF conjecture to a single-interface measure with certified bulk-decoupling error bounds.
+  - Dual-verified exact closed-contour counts through $m = 18$ (cube animals through $m = 20$: $N_{20} = 426, e_{20} = 5544, c_{20} = 2840$; cavity-free theorem proved for $m \le 26$) plus an exact rational Kraft parity-DFS bound $c_m \le x^{-1}\alpha^m, e_m \le 2x^{-1}\alpha^m$ with $\alpha = 250000000000/71904191741 \approx 3.47684876$ (zero Stirling or polynomial prefactor).
+  - Fernández–Procacci (2007, Thm. 1) convergence certified at **$\beta_{\mathrm{FP}} = 1.61$** ($\beta_{\mathrm{std}} = 0.805$, **4.161×** smaller than the naive Kotecký–Preiss benchmark $\beta = 6.70$ of `arXiv:2611.16943v2`; extended $m \le 20$ gives $\beta_{\mathrm{FP}} = 1.58$), exact $O(e^{-6\beta})$ scaling $\epsilon_\beta = (8 + o_\beta(1))e^{-6\beta}$, enlarged-activity wall decay $e^{-a_w(4r-2)}$, spin-kernel mixing **$\beta_{\mathrm{mix}} = 1.65$**, and multiple-surface threshold **$\beta_{\mathrm{ms}}(b=1) = 2.25$**.
+- **Theorem 2 (Explicit height-cutoff widening & $4.923\times$ stronger activity exponent):**
+  - Replaces the opaque $a$ in Laslier–Lubetzky (`arXiv:2611.16943v2`) `prop:ising-joint-cutoff` with explicit $a_*(\beta,\theta) = (1+\eta)(1+\theta_1+\theta_2)\epsilon_{\mathrm{wall}}(\beta, a) = O(e^{-6\beta})$ ($\epsilon_{\mathrm{wall}}^{\mathrm{horiz}} = (8e^{6a}-4)e^{-6\beta} + 2S_e^{\ge 10}$, $\epsilon_{\mathrm{wall}}^{\mathrm{tilt}} = \epsilon_{\mathrm{wall}}^{\mathrm{horiz}} + 2e^{-6\beta}$), e.g. $a_*^{\mathrm{horiz}}(2, (1,1)) \le 8.847 \times 10^{-5}$ and $a_*^{\mathrm{horiz}}(4, (1,1)) \le 4.640 \times 10^{-10}$.
+  - Sharpens `cor:activities` / `cor:mixed-pressure` from $t = e^{-\beta/64}$ to **$t = e^{-\beta/13}$** (**4.9231×** stronger exponent, $\beta_0 = 703$) and cuts $\beta_0$ at $\lambda = 1/64$ from $182$ to $97$.
+- **Theorem 3 (50-digit Arb KOS stiffness & strict finite-$\beta$ model separation):**
+  - Exact stiffness Hessian $K_\infty(\theta) = \nabla^2_\theta(-s_\infty)$ with $\det K_\infty = \pi^2/S^4$, $Q = S^2 K_\infty$ ($\det Q = \pi^2$), and physical height-variance prefactor $S^2/\pi^2$ certified to 50 digits across 7 slopes.
+  - Rigorous 1-D residue `flint.acb.integral` Kasteleyn probabilities at $(1,1)$ ($|K*G - \delta| \le 1.166 \times 10^{-49}$): exact 3-fold-symmetric $p_{2\beta}(1,1) = 0.0579850231\ldots$ (including the pure 3D Ising overhang), spacing-independent sublattice gap $c_-(1,1) = p_{2\beta}/9 = 0.0064427803\ldots$ separating $\tau_\beta^{\mathrm{Int}} < \tau_\beta^{\mathrm{Ising}} < \tau_\beta^{\mathrm{SOS}} < \tau_\beta^{\mathrm{HMSOS}} < \tau_\infty^{\mathrm{dimer}}$ at large $\beta$, and exact $e^{-6\beta}$ bulk-bubble gap $\tau_\beta^{\mathrm{Ising}}(1,1) - \tau_\beta^{\mathrm{Int}}(1,1) \in [(2.1411131685 - o_\beta(1))e^{-6\beta}, (12 + o_\beta(1))e^{-6\beta}]$.
+- **Theorem 4 ($\beta$-uniform roughness on `PC-012300` boxes & zero-float $\mathbb{Z}[x]$ certificates):**
+  - Elementary lexicographic-recurrence proof that $\operatorname{Var}_{\beta,\Lambda_{L,M}}(\sum_x \mathfrak{h}_{\mathrm{filled}}(x)) \ge \frac{\eta_*(\theta)}{216} L^2$ uniformly for all $\beta \ge \beta_{\mathrm{var}}(\theta), L \ge L_0(\theta)$ (vs. $O(e^{-6\beta})$ on flat $(0,0)$).
+  - Pure-integer/`Fraction` exhaustive check across $6 \times 65{,}536 = 393{,}216$ spin configs (4 finite tilted-Dobrushin boxes with $K \equiv 1$ and $\operatorname{Var}(\mathfrak{h}_{11})|_{x=0} = 2180/3249$ at $(1,1)$ vs. $0$ at $(0,0)$; 2 tilted cylinders with $40$ configs having $K \ge 3$ on `cyl_horiz_n2_Th11_M2`).
+
+**Honest scope.** Neither the finite-box Dirichlet GFF scaling limit of `PC-012300` nor extension of the periodic-cylinder GFF theorem down to $\beta > \beta_c$ is proved. `PC-012300` remains open.
+
+## Files
+
+- [proof.md](proof.md) — Complete proofs of Theorems 1–4, certified tables, and verification architecture.
+- [consequences.md](consequences.md) — Reduction of `PC-012300`, widened periodic height range, and open problems.
+- [literature.md](literature.md) — Primary-source audit and comparison with `arXiv:2611.16943v2`.
+- [log.md](log.md) — Development log recording caught bugs and mathematical refinements.
+- `src/enum_contours_dfs.cpp` — Method A: OpenMP C++17 edge-parity DFS enumerator ($m \le 18$).
+- `src/enum_contours_animals.cpp` — Method B: independent Redelmeier 18-neighbor cube-animal enumerator ($m \le 20$).
+- `src/exact_finite_boxes.py` — Zero-float pure-integer/`Fraction` verifier ($393{,}216$ configs).
+- `src/certify_c2.py` — 50-digit `python-flint` Arb + exact `Fraction` certifier.
+- `src/verify_cert.py` — Independent exact auditor + 16-case adversarial `--tamper` suite.
+- `data/*.json` — Certified contour counts, finite-box polynomials, and theorem certificate.
+- `verify.sh` — Full compile, regenerate, `diff -u`, audit, and tamper pipeline.
+- `check_output.txt` — Canonical replay output from `verify.sh`.
+- `manifest.json` — SHA-256 digests of all repository artifacts.
+- `trace/events.jsonl` — Sanitized session provenance log.
+
+## Reproduce
+
+Requires `g++` (C++17 + OpenMP), Python 3.10+, and `python-flint` (~15 s on CPU):
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 bash verify.sh
+```
+
+## License
+
+Code under Apache-2.0 (`LICENSE`); text and data under CC BY 4.0.
