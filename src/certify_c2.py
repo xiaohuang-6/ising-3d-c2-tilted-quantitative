@@ -23,8 +23,11 @@ Certifies rigorously (zero floating-point decisions; outward Arb balls & exact F
   2. Theorem 2 (Quantitative cylinder height cutoff & sharpened activity exponent):
      - Explicit cylinder height-cutoff exponent a_*(beta, theta) replacing the opaque a in
        Laslier-Lubetzky (2026) Prop. ising-joint-cutoff (explicit O(e^{-6 beta}) decay!).
-     - Exact rational certification of the sharpened cor:activities / cor:mixed-pressure exponent
-       lambda = 1/13 (4.923x larger than 1/64 in arXiv:2611.16943v2) and reduced beta_0!
+     - Exact rational certification of cor:activities (preserving exp(-beta*|D|), which requires
+       lambda < 1/24): lambda = 1/25 (2.5600x larger than 1/64, beta_0 = 1352) and lambda = 1/26
+       (2.4615x, beta_0 = 703), lambda = 1/32 (2.0000x, beta_0 = 217), and reduced beta_0 = 97 at
+       lambda = 1/64 (vs 182 in arXiv:2611.16943v2). Separately certifies the weakened-decay
+       lambda = 1/13 bound (per-excess exp(-beta*E/26), sum decay exp(-beta*|D|/13) at beta_0 = 703).
   3. Theorem 3 (KOS zero-T stiffness matrix, exact e^{-2 beta} local excitations & e^{-6 beta} bubble gap):
      - 50-digit Arb certification of Lobachevsky entropy s_inf(theta), exact Hessian K_inf(theta),
        exact determinant identity det(K_inf(theta)) == pi^2 across 7 slopes, eigenvalues, and
@@ -38,10 +41,11 @@ Certifies rigorously (zero floating-point decisions; outward Arb balls & exact F
          * single-cube-incompatible local pattern (exact leading e^{-6 beta} full-Ising vs Ising-Int gap!).
      - Certified spacing-independent sublattice lower bounds c_-(1,1) e^{-2 beta} on each gap in
        tau_beta^{Int} <= tau_beta^{SOS} <= tau_beta^{HMSOS} <= tau_inf^{dimer} and e^{-6 beta} gap in tau_beta^{Ising} - tau_beta^{Int}!
-  4. Theorem 4 (Exact finite-box / cylinder certificate audit & beta-uniform roughness constants):
+  4. Theorem 4 (Exact finite-box / cylinder certificate audit & beta-uniform extensive variance constants):
      - Verifies exact_finite_boxes.json invariants (K==1, energy factorization, x^3 bubble onset,
-       positive Var(h11) at x=0 on tilted boxes vs 0 on flat box) and certifies the beta-uniform
-       local-flip lower bound constant from the certified flippable-hexagon density.
+       positive Var(h11) at x=0 on tilted boxes vs 0 on flat box) and certifies the Dobrushin
+       threshold beta_dob = 2.10, explicit plane vertical-fiber budget 37*exp(-t/25) (t >= 1352),
+       and zero-T flippable-hexagon density p_hex(1,1)/36.
 
 Usage:
   PYTHONDONTWRITEBYTECODE=1 python3 src/certify_c2.py --dfs ... --animals ... --boxes ... --out ...
@@ -330,48 +334,83 @@ def certify_fp_and_bounds(em_exact: dict, m_exact_max: int, kraft: dict):
 
     # Also check sharpened cor:activities (Thm 2b):
     # N_h(D, E) <= 2^{39 E} * binom(2a + 14E, 12E) (from Prop correct-count lines 1781 & 1841!)
-    # With t = exp(-lambda * beta), lambda = 1/13 (vs 1/64 in 2611.16943v2!):
-    #   exponent of E: 39*ln(2) - (1 - 12/13)*beta + 14*exp(-beta/13) <= -(1/26)*beta
-    # Find exact smallest integer beta_0_act where 39*ln(2) + 14*exp(-beta/13) <= (1/26)*beta:
-    lam_act = F(1, 13)
-    beta0_act_13 = None
-    for bi in range(100, 1200):
-        b_arb = arb(bi)
-        lhs = arb(39) * arb(2).log() + arb(14) * (-b_arb / 13).exp()
-        rhs = b_arb / 26
-        if bool(lhs <= rhs):
-            beta0_act_13 = bi
-            break
-    req(beta0_act_13 is not None, "beta0_act_13 not found")
-    # Also check baseline 2^{64E} * binom(2a+16E,16E) with t = exp(-beta/64):
-    #   64*ln(2) + 16*exp(-beta/64) <= (3/8)*beta? Wait: line 1885 has 64*ln(2) - 3*beta/4 + 16*t <= -beta/2 => 64*ln(2)+16*t <= beta/4!
+    # With t = exp(-lambda * beta), binomial theorem gives:
+    #   N_h(D, E) * e^{-beta E} <= exp(2 t a) * exp[(39 ln 2 + 14 t - (1 - 12 lambda) beta) E].
+    # To KEEP the exact cor:activities decay exp(-beta |D|) (summing E >= 2|D| even with per-excess
+    # decay exp(-beta E / 2)), we need:
+    #   39 ln 2 + 14 exp(-lambda * beta) <= (1/2 - 12 * lambda) * beta,
+    # which REQUIRES lambda < 1/24!
+    def find_min_beta_exact_decay(num: int, den: int, max_b: int = 5000) -> int:
+        lam_q = F(num, den)
+        coeff_q = F(1, 2) - 12 * lam_q
+        req(coeff_q > 0, f"lambda={lam_q} >= 1/24 cannot preserve exp(-beta*|D|)")
+        c_arb = arb_from_frac(coeff_q)
+        for bi in range(1, max_b + 1):
+            b_arb = arb(bi)
+            lhs = arb(39) * arb(2).log() + arb(14) * (-b_arb * num / den).exp()
+            if bool(lhs <= c_arb * b_arb):
+                return bi
+        raise AssertionError(f"beta0 not found for lambda={num}/{den}")
+
+    # Baseline LL26: 2^{64E} * binom(2a+16E,16E) with t = exp(-beta/64): 64 ln 2 + 16 t <= beta/4
     beta0_act_64 = None
     for bi in range(50, 400):
         b_arb = arb(bi)
-        lhs = arb(64) * arb(2).log() + arb(16) * (-b_arb / 64).exp()
-        rhs = b_arb / 4
-        if bool(lhs <= rhs):
+        if bool(arb(64) * arb(2).log() + arb(16) * (-b_arb / 64).exp() <= b_arb / 4):
             beta0_act_64 = bi
             break
-    # And with our sharpened 2^{39E} * binom(2a+14E,12E) at t = exp(-beta/16) (4x stronger exponent than 1/64!):
-    beta0_act_16 = None
-    for bi in range(50, 400):
+    req(beta0_act_64 is not None, "beta0_act_64 not found")
+
+    beta0_act_64_sharp = find_min_beta_exact_decay(1, 64, 400)
+    beta0_act_32 = find_min_beta_exact_decay(1, 32, 600)
+    beta0_act_26 = find_min_beta_exact_decay(1, 26, 1500)
+    beta0_act_25 = find_min_beta_exact_decay(1, 25, 3000)
+
+    # Separately certify the weakened-decay lambda = 1/13 result:
+    # At lambda = 1/13, 1 - 12/13 = 1/13 = 1/26 + 1/26, so per-excess decay is ONLY exp(-beta*E/26),
+    # and summing over even E >= 2|D| yields exp(-beta*|D|/13) (NOT exp(-beta*|D|)!).
+    beta0_weak_13 = None
+    for bi in range(100, 1500):
         b_arb = arb(bi)
-        lhs = arb(39) * arb(2).log() + arb(14) * (-b_arb / 16).exp()
-        rhs = b_arb / 8  # -(1 - 12/16)*beta/2 = -beta/8 (so net <= -beta/8!)
-        if bool(lhs <= rhs):
-            beta0_act_16 = bi
+        lhs = arb(39) * arb(2).log() + arb(14) * (-b_arb / 13).exp()
+        if bool(lhs <= b_arb / 26):
+            beta0_weak_13 = bi
             break
-    # Check 2^{39E} * binom(2a+14E,12E) at t = exp(-beta/16) with target net -beta/2 -> wait, 1-12/16=1/4, net -beta/8!
-    # At t = exp(-beta/64) (same exponent as LL26), 1 - 12/64 = 13/16, target -beta/2 -> lhs <= (5/16)*beta!
-    beta0_act_64_sharp = None
-    for bi in range(50, 300):
-        b_arb = arb(bi)
-        lhs = arb(39) * arb(2).log() + arb(14) * (-b_arb / 64).exp()
-        rhs = b_arb * 5 / 16
-        if bool(lhs <= rhs):
-            beta0_act_64_sharp = bi
-            break
+    req(beta0_weak_13 is not None, "beta0_weak_13 not found")
+    req(bool(arb(1) / (arb(1) - (-arb(beta0_weak_13) / 13).exp()) <= arb(2)),
+        "weakened lambda=1/13 geometric factor > 2")
+    req(bool(arb(64) * (-arb(beta0_weak_13) / 13).exp() < arb(1)),
+        "weakened lambda=1/13 animal sum diverges at beta0")
+
+    # Certify Theorem 4(a) Dobrushin coupling threshold & explicit plane vertical-fiber budget:
+    # Condition: S_e(beta, kappa + a) <= exp(a/2) - 1, alpha_ub = (12/(e*kappa))*S_e <= 1/4,
+    # and |Delta_u|_ub = 12*S_e <= 1/2 (giving sech^2(1/4) > 3/4 and Var >= (1/8)|T_v|).
+    beta_dob = F(21, 10)
+    kap_dob = F(1, 4)
+    a_dob = F(1, 5)
+    S_dob = certify_Se(beta_dob, kap_dob + a_dob, em_exact, m_exact_max, alpha_q, pref_e_q)
+    req(bool(S_dob <= (arb_from_frac(a_dob) / 2).exp() - 1), "Dobrushin FP check failed")
+    alpha_dob = (arb(12) / (arb(1).exp() * arb_from_frac(kap_dob))) * S_dob
+    du_dob = arb(12) * S_dob
+    req(bool(alpha_dob <= arb(1) / 4), f"Dobrushin alpha > 1/4: {alpha_dob}")
+    req(bool(du_dob <= arb(1) / 2), f"Dobrushin |Delta_u| > 1/2: {du_dob}")
+    p_lo_dob = arb(1) / (arb(1) + (arb(1) / 2).exp())
+    sech2_lb = arb(4) * p_lo_dob * (arb(1) - p_lo_dob)
+    req(bool(sech2_lb > arb(3) / 4), "sech^2(1/4) <= 3/4")
+
+    # Plane vertical-fiber budget constant at t0 = beta0_act_25 (1352):
+    # 36*exp(-t/25) + 2*sum_{m>=1} 64^m exp(-t*m) <= 37*exp(-t/25) for all t >= t0!
+    t0_pb = arb(beta0_act_25)
+    r_pb = arb(64) * (-t0_pb).exp()
+    req(bool(r_pb < arb(1) / 2), "Plane budget animal series fails at t0")
+    rem_pb = arb(2) * r_pb / (arb(1) - r_pb)
+    req(bool(rem_pb <= (-t0_pb / 25).exp()), "Plane budget rem > exp(-t0/25)")
+    req(bool(arb(1) / (arb(1) - (-t0_pb).exp()) <= arb(2)), "cor:activities geom factor > 2 at t0")
+    # Also check beta_var_base = 2*t0 + 2 satisfies beta_var_base/2 - eps_beta(beta_var_base) >= t0:
+    b_var_base = 2 * beta0_act_25 + 2
+    S_vb = certify_Se(F(b_var_base), F(1, 500), em_exact, m_exact_max, alpha_q, pref_e_q)
+    req(bool(S_vb <= (arb_from_frac(F(1, 500)) / 2).exp() - 1), "FP failed at b_var_base")
+    req(bool(arb(b_var_base) / 2 - arb(2) * S_vb >= t0_pb), "b_var_base/2 - eps < t0")
 
     return {
         "beta_FP_exact": str(beta_fp_fine),
@@ -388,11 +427,30 @@ def certify_fp_and_bounds(em_exact: dict, m_exact_max: int, kraft: dict):
         "fp_table": fp_table,
         "mix_table": mix_table,
         "cor_activities_comparison": {
+            "exact_decay_condition": "lambda < 1/24",
             "LL26_lambda_1_64_beta0": beta0_act_64,
             "sharp_lambda_1_64_beta0": beta0_act_64_sharp,
-            "sharp_lambda_1_16_beta0": beta0_act_16,
-            "sharp_lambda_1_13_beta0": beta0_act_13,
-            "exponent_gain_1_13_vs_1_64": f"{64/13:.4f}x",
+            "sharp_lambda_1_32_beta0": beta0_act_32,
+            "sharp_lambda_1_26_beta0": beta0_act_26,
+            "sharp_lambda_1_25_beta0": beta0_act_25,
+            "exponent_gain_1_25_vs_1_64": f"{64/25:.4f}x",
+            "exponent_gain_1_26_vs_1_64": f"{64/26:.4f}x",
+            "weakened_lambda_1_13_beta0": beta0_weak_13,
+            "weakened_lambda_1_13_per_excess": "-beta*E/26",
+            "weakened_lambda_1_13_decay": "-beta*|D|/13",
+            "weakened_note": "Does NOT preserve exp(-beta*|D|); only yields exp(-beta*|D|/13) in cor:activities.",
+        },
+        "thm4_dobrushin_and_plane_budget": {
+            "beta_dob_exact": str(beta_dob),
+            "beta_dob_float": f"{float(beta_dob):.2f}",
+            "kappa": str(kap_dob),
+            "a": str(a_dob),
+            "alpha_ub": f"{float(alpha_dob.upper()):.6f}",
+            "delta_u_ub": f"{float(du_dob.upper()):.6f}",
+            "sech2_quarter_lb": f"{float(sech2_lb.lower()):.6f}",
+            "plane_budget_t0": beta0_act_25,
+            "plane_budget_coeff": 37,
+            "beta_var_floor": b_var_base,
         },
     }
 
@@ -1274,8 +1332,12 @@ def main():
         "naive_KP_beta": thm1_2_xver["naive_KP_beta_LL26"],
         "beta_mix_xver": thm1_2_xver["beta_mix_float"],
         "beta_ms_b1": thm1_2_xver["beta_ms_b1_float"],
-        "cor_act_lambda": "1/13",
-        "cor_act_gain_vs_LL26": thm1_2_xver["cor_activities_comparison"]["exponent_gain_1_13_vs_1_64"],
+        "cor_act_lambda": "1/25",
+        "cor_act_gain_vs_LL26": thm1_2_xver["cor_activities_comparison"]["exponent_gain_1_25_vs_1_64"],
+        "cor_act_beta0_1_25": thm1_2_xver["cor_activities_comparison"]["sharp_lambda_1_25_beta0"],
+        "cor_act_beta0_1_26": thm1_2_xver["cor_activities_comparison"]["sharp_lambda_1_26_beta0"],
+        "cor_act_weakened_1_13_beta0": thm1_2_xver["cor_activities_comparison"]["weakened_lambda_1_13_beta0"],
+        "beta_dob_thm4": thm1_2_xver["thm4_dobrushin_and_plane_budget"]["beta_dob_float"],
         "p_2beta_11": kast_11["p_e1_2beta"][:12],
         "p_hex_total_11": kast_11["p_hex_total"][:12],
         "c_minus_2beta_1_9_p": kast_11["c_minus_sublattice_1_9_p_2beta"][:12],

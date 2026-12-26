@@ -1,16 +1,18 @@
-"""Independent exact auditor & 16-case adversarial tamper suite for 3D Ising Block C2 (PC-012300).
+"""Independent exact auditor & 19-case adversarial tamper suite for 3D Ising Block C2 (PC-012300).
 
 Re-verifies from scratch using pure Python Fractions and python-flint Arb:
   1. Exact contour-count cross-verification (Method A edge-parity DFS vs Method B 18-nbr cube animals).
   2. Exact rational Kraft parity-DFS certificate (all 4 dual-LP inequalities + all enumerated e_m).
   3. Fernandez-Procacci (2007, Thm. 1) convergence at beta_FP, wall-decay certificate (a_w + delta),
-     eps_wall(beta) sharp bound, spin-kernel mixing B_mix <= 1/2, multiple-surface beta_ms, and
-     cor:activities lambda = 1/13 exponent certification.
+     eps_wall(beta) sharp bound, spin-kernel mixing B_mix <= 1/2, multiple-surface beta_ms,
+     cor:activities exact-decay (exp(-beta*|D|), lambda < 1/24) thresholds (1/64, 1/32, 1/26, 1/25),
+     weakened-decay lambda = 1/13 (exp(-beta*|D|/13)), Theorem 4(a) Dobrushin beta_dob = 2.10, and
+     explicit plane vertical-fiber budget 37*exp(-t/25) (t >= 1352).
   4. KOS Lobachevsky stiffness invariants (det K * S^4 / pi^2 == 1 and det Q / pi^2 == 1 on 7 slopes)
      and exact local Kasteleyn 2*beta / 0 / 6*beta pattern positivity & 3-fold symmetry at slope (1,1).
   5. Finite tilted-Dobrushin box invariants (K==1, energy factorization, x^3 bubble onset,
      strictly positive Var(h11) at x=0 on tilted boxes vs 0 on flat box) and cylinder K>=3 check.
-  6. With --tamper: executes 16 adversarial mutations and asserts EVERY SINGLE ONE is rejected!
+  6. With --tamper: executes 19 adversarial mutations and asserts EVERY SINGLE ONE is rejected!
 
 Usage:
   PYTHONDONTWRITEBYTECODE=1 python3 src/verify_cert.py --dfs ... --animals ... --boxes ... --cert ...
@@ -141,13 +143,59 @@ def verify_all(dfs_data: dict, ani_data: dict, boxes_data: dict, cert: dict):
     # Check beta_ms(b=1): alpha * exp(-beta_ms) < exp(-1)
     req(bool(alpha_a * (-arb_q(beta_ms)).exp() < (-arb(1)).exp()), "beta_ms check failed")
 
-    # Check cor:activities beta0 at lambda = 1/13
+    # Check cor:activities exact-decay (exp(-beta*|D|), requires lambda < 1/24) AND weakened lambda = 1/13
     ca = t1["cor_activities_comparison"]
-    b0_13 = int(ca["sharp_lambda_1_13_beta0"])
-    req(bool(arb(39) * arb(2).log() + arb(14) * (-arb(b0_13) / 13).exp() <= arb(b0_13) / 26),
-        "cor:activities lambda=1/13 threshold invalid")
-    req(bool(arb(39) * arb(2).log() + arb(14) * (-arb(b0_13 - 1) / 13).exp() > arb(b0_13 - 1) / 26),
-        "cor:activities lambda=1/13 threshold not minimal")
+    b0_ll = int(ca["LL26_lambda_1_64_beta0"])
+    req(bool(arb(64) * arb(2).log() + arb(16) * (-arb(b0_ll) / 64).exp() <= arb(b0_ll) / 4),
+        "LL26 lambda=1/64 threshold invalid")
+    req(bool(arb(64) * arb(2).log() + arb(16) * (-arb(b0_ll - 1) / 64).exp() > arb(b0_ll - 1) / 4),
+        "LL26 lambda=1/64 threshold not minimal")
+
+    for key, num, den in [
+        ("sharp_lambda_1_64_beta0", 1, 64),
+        ("sharp_lambda_1_32_beta0", 1, 32),
+        ("sharp_lambda_1_26_beta0", 1, 26),
+        ("sharp_lambda_1_25_beta0", 1, 25),
+    ]:
+        lam_q = F(num, den)
+        req(lam_q < F(1, 24), f"{key}: lambda >= 1/24")
+        coeff_q = F(1, 2) - 12 * lam_q
+        c_a = arb_q(coeff_q)
+        b0 = int(ca[key])
+        req(bool(arb(39) * arb(2).log() + arb(14) * (-arb(b0) * num / den).exp() <= c_a * b0),
+            f"cor:activities {key} threshold invalid")
+        req(bool(arb(39) * arb(2).log() + arb(14) * (-arb(b0 - 1) * num / den).exp() > c_a * (b0 - 1)),
+            f"cor:activities {key} threshold not minimal")
+
+    req(ca["weakened_lambda_1_13_decay"] == "-beta*|D|/13", "weakened decay label mismatch")
+    req(ca["weakened_lambda_1_13_per_excess"] == "-beta*E/26", "weakened per-excess label mismatch")
+    b0_w13 = int(ca["weakened_lambda_1_13_beta0"])
+    req(bool(arb(39) * arb(2).log() + arb(14) * (-arb(b0_w13) / 13).exp() <= arb(b0_w13) / 26),
+        "weakened lambda=1/13 threshold invalid")
+    req(bool(arb(39) * arb(2).log() + arb(14) * (-arb(b0_w13 - 1) / 13).exp() > arb(b0_w13 - 1) / 26),
+        "weakened lambda=1/13 threshold not minimal")
+    req(bool(arb(1) / (arb(1) - (-arb(b0_w13) / 13).exp()) <= arb(2)), "weakened geom factor > 2")
+    req(bool(arb(64) * (-arb(b0_w13) / 13).exp() < arb(1)), "weakened animal sum diverges")
+
+    # Check Theorem 4(a) Dobrushin threshold & explicit plane vertical-fiber budget
+    db = t1["thm4_dobrushin_and_plane_budget"]
+    b_dob, kap_dob, a_dob = F(db["beta_dob_exact"]), F(db["kappa"]), F(db["a"])
+    S_dob = Se_ub(b_dob, kap_dob + a_dob, xc["e_m_cross_verified"], m_common)
+    req(bool(S_dob <= (arb_q(a_dob) / 2).exp() - 1), "Dobrushin FP check failed")
+    alpha_dob = (arb(12) / (arb(1).exp() * arb_q(kap_dob))) * S_dob
+    req(bool(alpha_dob <= arb(1) / 4), "Dobrushin alpha > 1/4")
+    req(bool(arb(12) * S_dob <= arb(1) / 2), "Dobrushin |Delta_u| > 1/2")
+    p_lo = arb(1) / (arb(1) + (arb(1) / 2).exp())
+    req(bool(arb(4) * p_lo * (arb(1) - p_lo) > arb(3) / 4), "sech^2(1/4) <= 3/4")
+    t0_pb = int(db["plane_budget_t0"])
+    req(t0_pb == int(ca["sharp_lambda_1_25_beta0"]), "plane_budget_t0 mismatch")
+    r_pb = arb(64) * (-arb(t0_pb)).exp()
+    req(bool(r_pb < arb(1) / 2), "plane budget animal series fails")
+    req(bool(arb(2) * r_pb / (arb(1) - r_pb) <= (-arb(t0_pb) / 25).exp()), "plane budget rem > exp(-t0/25)")
+    bvf = int(db["beta_var_floor"])
+    S_vb = Se_ub(F(bvf), F(1, 500), xc["e_m_cross_verified"], m_common)
+    req(bool(S_vb <= (arb_q(F(1, 500)) / 2).exp() - 1), "FP failed at beta_var_floor")
+    req(bool(arb(bvf) / 2 - arb(2) * S_vb >= arb(t0_pb)), "beta_var_floor/2 - eps < t0")
 
     # 4. KOS stiffness invariants & Kasteleyn (1,1) local probabilities
     kos = cert["thm3_kos_stiffness"]
@@ -251,7 +299,16 @@ def run_tamper_suite(dfs_data, ani_data, boxes_data, cert):
         c["thm1_2_cross_verified"]["beta_ms_b1_exact"] = "1/1"
 
     def mut_cor_act(d, a, b, c):
-        c["thm1_2_cross_verified"]["cor_activities_comparison"]["sharp_lambda_1_13_beta0"] = 100
+        c["thm1_2_cross_verified"]["cor_activities_comparison"]["sharp_lambda_1_25_beta0"] = 1000
+
+    def mut_cor_act_26(d, a, b, c):
+        c["thm1_2_cross_verified"]["cor_activities_comparison"]["sharp_lambda_1_26_beta0"] = 500
+
+    def mut_cor_act_w13(d, a, b, c):
+        c["thm1_2_cross_verified"]["cor_activities_comparison"]["weakened_lambda_1_13_beta0"] = 500
+
+    def mut_dobrushin(d, a, b, c):
+        c["thm1_2_cross_verified"]["thm4_dobrushin_and_plane_budget"]["beta_dob_exact"] = "3/2"
 
     def mut_kos_det(d, a, b, c):
         c["thm3_kos_stiffness"][0]["K11"] = "0.50"
@@ -274,10 +331,13 @@ def run_tamper_suite(dfs_data, ani_data, boxes_data, cert):
     add("10_eps_wall_too_small", mut_eps_wall)
     add("11_beta_mix_too_small", mut_beta_mix)
     add("12_beta_ms_too_small", mut_beta_ms)
-    add("13_cor_act_beta0_too_small", mut_cor_act)
+    add("13_cor_act_lam_1_25_too_small", mut_cor_act)
     add("14_kos_det_broken", mut_kos_det)
     add("15_overhang_symmetry_broken", mut_ovh_sym)
     add("16_finite_box_K1_false", mut_box_K1)
+    add("17_cor_act_lam_1_26_too_small", mut_cor_act_26)
+    add("18_weakened_1_13_beta0_too_small", mut_cor_act_w13)
+    add("19_dobrushin_beta_too_small", mut_dobrushin)
 
     rejected = 0
     for name, fn in cases:

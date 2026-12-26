@@ -219,11 +219,30 @@
       }
     ],
     "cor_activities_comparison": {
+      "exact_decay_condition": "lambda < 1/24",
       "LL26_lambda_1_64_beta0": 182,
       "sharp_lambda_1_64_beta0": 97,
-      "sharp_lambda_1_16_beta0": 217,
-      "sharp_lambda_1_13_beta0": 703,
-      "exponent_gain_1_13_vs_1_64": "4.9231x"
+      "sharp_lambda_1_32_beta0": 217,
+      "sharp_lambda_1_26_beta0": 703,
+      "sharp_lambda_1_25_beta0": 1352,
+      "exponent_gain_1_25_vs_1_64": "2.5600x",
+      "exponent_gain_1_26_vs_1_64": "2.4615x",
+      "weakened_lambda_1_13_beta0": 703,
+      "weakened_lambda_1_13_per_excess": "-beta*E/26",
+      "weakened_lambda_1_13_decay": "-beta*|D|/13",
+      "weakened_note": "Does NOT preserve exp(-beta*|D|); only yields exp(-beta*|D|/13) in cor:activities."
+    },
+    "thm4_dobrushin_and_plane_budget": {
+      "beta_dob_exact": "21/10",
+      "beta_dob_float": "2.10",
+      "kappa": "1/4",
+      "a": "1/5",
+      "alpha_ub": "0.058823",
+      "delta_u_ub": "0.039974",
+      "sech2_quarter_lb": "0.940015",
+      "plane_budget_t0": 1352,
+      "plane_budget_coeff": 37,
+      "beta_var_floor": 2706
     }
   },
   "thm1_2_animals_extended": {
@@ -379,11 +398,30 @@
       }
     ],
     "cor_activities_comparison": {
+      "exact_decay_condition": "lambda < 1/24",
       "LL26_lambda_1_64_beta0": 182,
       "sharp_lambda_1_64_beta0": 97,
-      "sharp_lambda_1_16_beta0": 217,
-      "sharp_lambda_1_13_beta0": 703,
-      "exponent_gain_1_13_vs_1_64": "4.9231x"
+      "sharp_lambda_1_32_beta0": 217,
+      "sharp_lambda_1_26_beta0": 703,
+      "sharp_lambda_1_25_beta0": 1352,
+      "exponent_gain_1_25_vs_1_64": "2.5600x",
+      "exponent_gain_1_26_vs_1_64": "2.4615x",
+      "weakened_lambda_1_13_beta0": 703,
+      "weakened_lambda_1_13_per_excess": "-beta*E/26",
+      "weakened_lambda_1_13_decay": "-beta*|D|/13",
+      "weakened_note": "Does NOT preserve exp(-beta*|D|); only yields exp(-beta*|D|/13) in cor:activities."
+    },
+    "thm4_dobrushin_and_plane_budget": {
+      "beta_dob_exact": "21/10",
+      "beta_dob_float": "2.10",
+      "kappa": "1/4",
+      "a": "1/5",
+      "alpha_ub": "0.028205",
+      "delta_u_ub": "0.019168",
+      "sech2_quarter_lb": "0.940015",
+      "plane_budget_t0": 1352,
+      "plane_budget_coeff": 37,
+      "beta_var_floor": 2706
     }
   },
   "thm3_kos_stiffness": [

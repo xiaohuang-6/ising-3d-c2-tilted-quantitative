@@ -1,11 +1,11 @@
-=== [1/5] Compile C++17 contour enumerators ===
+=== [1/6] Compile C++17 contour enumerators ===
 SELFTEST_DFS=PASS (e={6:4,8:0,10:20,12:46}, c={6:2,8:0,10:10,12:24})
 SELFTEST_ANIMALS=PASS (N={6:1,8:0,10:3,12:6}, e={6:4,8:0,10:20,12:46}, c={6:2,8:0,10:10,12:24})
-=== [2/5] Regenerate Method A (DFS) & Method B (18-nbr cube animals) counts ===
+=== [2/6] Regenerate Method A (DFS) & Method B (18-nbr cube animals) counts ===
 DFS max_m=18 complete: m=6:(e=4,c=2) m=8:(e=0,c=0) m=10:(e=20,c=10) m=12:(e=46,c=24) m=14:(e=140,c=70) m=16:(e=528,c=272) m=18:(e=1560,c=798)
 ANIMALS max_m=20 max_k=5 complete: m=6:(N=1,e=4,c=2) m=8:(N=0,e=0,c=0) m=10:(N=3,e=20,c=10) m=12:(N=6,e=46,c=24) m=14:(N=15,e=140,c=70) m=16:(N=51,e=528,c=272) m=18:(N=133,e=1560,c=798) m=20:(N=426,e=5544,c=2840)
 BYTE_IDENTICAL_CONTOURS=PASS
-=== [3/5] Zero-float exact finite-box & tilted-cylinder verifier ===
+=== [3/6] Zero-float exact finite-box & tilted-cylinder verifier ===
 SELFTEST_FINITE_BOXES=PASS
 EXACT_FINITE_BOXES=PASS boxes=4 cylinders=2
   box_flat_0_0: N0=4 gs=1 K1=True bub=[3, 8] ovh=[5, 20] var(0)=0.000000000000 var(0.01)=0.000204078580
@@ -15,11 +15,11 @@ EXACT_FINITE_BOXES=PASS boxes=4 cylinders=2
   cyl_horiz_n2_Th11_M2: N0=8 K>=3_configs=40 gs=24
   cyl_tilted_n2_Th11_M2: N0=8 K>=3_configs=0 gs=18
 BYTE_IDENTICAL_BOXES=PASS
-=== [4/5] Exact python-flint Arb + Fraction theorem certification ===
+=== [4/6] Exact python-flint Arb + Fraction theorem certification ===
 CERTIFY_C2=PASS
-SUMMARY_JSON={"beta_FP_ani": "1.58", "beta_FP_xver": "1.61", "beta_FP_xver_std": "0.805", "beta_mix_xver": "1.65", "beta_ms_b1": "2.25", "box_flat_var_x0": "0", "box_tilt_11_var_x0": "2180/3249", "bubble_sep_lb_11": "2.1411131685", "c_minus_2beta_1_9_p": "0.0064427803", "cor_act_gain_vs_LL26": "4.9231x", "cor_act_lambda": "1/13", "cyl_horiz_K_ge_3": 40, "det_K_S4_pi2_11": "1.0000000000", "e_16": 528, "e_18": 1560, "e_20": 5544, "kraft_alpha": "3.47684876", "m_ani_max": 20, "m_xver_max": 18, "naive_KP_beta": "6.70", "p_2beta_11": "0.0579850231", "p_bub_edge_only_11": "0.0705565842", "p_hex_total_11": "0.2900284744"}
+SUMMARY_JSON={"beta_FP_ani": "1.58", "beta_FP_xver": "1.61", "beta_FP_xver_std": "0.805", "beta_dob_thm4": "2.10", "beta_mix_xver": "1.65", "beta_ms_b1": "2.25", "box_flat_var_x0": "0", "box_tilt_11_var_x0": "2180/3249", "bubble_sep_lb_11": "2.1411131685", "c_minus_2beta_1_9_p": "0.0064427803", "cor_act_beta0_1_25": 1352, "cor_act_beta0_1_26": 703, "cor_act_gain_vs_LL26": "2.5600x", "cor_act_lambda": "1/25", "cor_act_weakened_1_13_beta0": 703, "cyl_horiz_K_ge_3": 40, "det_K_S4_pi2_11": "1.0000000000", "e_16": 528, "e_18": 1560, "e_20": 5544, "kraft_alpha": "3.47684876", "m_ani_max": 20, "m_xver_max": 18, "naive_KP_beta": "6.70", "p_2beta_11": "0.0579850231", "p_bub_edge_only_11": "0.0705565842", "p_hex_total_11": "0.2900284744"}
 BYTE_IDENTICAL_CERT=PASS
-=== [5/5] Independent audit & 16-case adversarial tamper suite ===
+=== [5/6] Independent audit & 19-case adversarial tamper suite ===
 VERIFY_CERT_C2=PASS
   TAMPER_REJECTED 01_dfs_e10_mismatch: AssertionError: e_10 cross-check failed
   TAMPER_REJECTED 02_animals_c12_mismatch: AssertionError: c_12 cross-check failed
@@ -33,8 +33,17 @@ VERIFY_CERT_C2=PASS
   TAMPER_REJECTED 10_eps_wall_too_small: AssertionError: eps_wall_ub too small at beta=4
   TAMPER_REJECTED 11_beta_mix_too_small: AssertionError: B_mix divergent
   TAMPER_REJECTED 12_beta_ms_too_small: AssertionError: beta_ms check failed
-  TAMPER_REJECTED 13_cor_act_beta0_too_small: AssertionError: cor:activities lambda=1/13 threshold invalid
+  TAMPER_REJECTED 13_cor_act_lam_1_25_too_small: AssertionError: cor:activities sharp_lambda_1_25_beta0 threshold invalid
   TAMPER_REJECTED 14_kos_det_broken: AssertionError: det K * S^4 / pi^2 != 1 at 1,1
   TAMPER_REJECTED 15_overhang_symmetry_broken: AssertionError: 3-fold overhang symmetry failed
   TAMPER_REJECTED 16_finite_box_K1_false: AssertionError: box_tilt_1_2__1_2: K!=1
-TAMPER_TESTS_REJECTED=16/16
+  TAMPER_REJECTED 17_cor_act_lam_1_26_too_small: AssertionError: cor:activities sharp_lambda_1_26_beta0 threshold invalid
+  TAMPER_REJECTED 18_weakened_1_13_beta0_too_small: AssertionError: weakened lambda=1/13 threshold invalid
+  TAMPER_REJECTED 19_dobrushin_beta_too_small: AssertionError: Se tail diverges
+TAMPER_TESTS_REJECTED=19/19
+=== [6/6] Theorem 4(a) counterexample & repaired G_u^(v) check ===
+OLD_FU_COUNTEREXAMPLE_VERIFIED=TRUE (F_u: +1->True, -1->False, delta_h=2, delta_H=0)
+REPAIRED_GU_REJECTS_CEX=TRUE (+1->False, -1->False)
+REPAIRED_GU_TWO_SITE_3Z3=PASS (zero bubbles, delta_H=0, delta_h=[0,1,1,2])
+REPAIRED_GU_BOX_OVERHANG_BUBBLE=PASS (bubble preserved, delta_H=0, delta_h=1)
+CHECK_REV1_THM4=PASS

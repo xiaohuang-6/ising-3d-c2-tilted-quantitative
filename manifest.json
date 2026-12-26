@@ -8,20 +8,20 @@
       "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
     },
     "README.md": {
-      "bytes": 6415,
-      "sha256": "da07a836ce53978d1bacde7f3838d4b99d6ab5678f7fe32220e5cd428c57ab01"
+      "bytes": 7432,
+      "sha256": "bac288d49f78bd338bea6460166ac66f3e03eeb906f77feaaea588b660a97979"
     },
     "check_output.txt": {
-      "bytes": 3629,
-      "sha256": "b6c85e65b8b5acdb91824916d4c5218bc2292f926990ffb145393dee992090ee"
+      "bytes": 4447,
+      "sha256": "64693f9b5ec2fecdcb571ef520096cb78342b879ebb6db60a86d40ca805b7d3f"
     },
     "consequences.md": {
-      "bytes": 6940,
-      "sha256": "33510ac8a57573bc01f1ba32d87ce62a5d73851446b545a47819629e2ea7bacf"
+      "bytes": 7411,
+      "sha256": "11570859215e7a904b77166c94a0c32f9ba2666de8342a6c0bf478cbbf72c0af"
     },
     "data/cert_c2.json": {
-      "bytes": 18702,
-      "sha256": "7d96adb0b4e3d919d6ce93291a3c0c2a9307157e2c35d6d4c5930ef563e3c6be"
+      "bytes": 20174,
+      "sha256": "a479bd65d40d0e4efd835e80cc205da0636b99d9fa71e1340f1a4a73f7122c40"
     },
     "data/contours_animals_20.json": {
       "bytes": 456,
@@ -36,20 +36,24 @@
       "sha256": "42a532562c0994ad8fa0eb0969c79e35b2d8ec4c5880e25b27a0eda742134296"
     },
     "literature.md": {
-      "bytes": 8833,
-      "sha256": "75a550ebb788ec25543369090ef596dbd200fceb76ba64d457afe4141dcb57dc"
+      "bytes": 9052,
+      "sha256": "2dd53f21e5de397d23693bd9f5951baa58fe207987b8c4dda77b4c64a8229bce"
     },
     "log.md": {
-      "bytes": 4362,
-      "sha256": "1d42f3520f9f211e8748f8b1c9b26e9af2c478a118c70ff8a6d7d089c27a8d8d"
+      "bytes": 7341,
+      "sha256": "521ce204daa223c82ef5d02818f83a63df3113de4eb3832c03ca7bca773ef952"
     },
     "proof.md": {
-      "bytes": 59620,
-      "sha256": "c38560487e425afb1d0e4c2f333d718d346edb6c431c507288a74e63ae79f09c"
+      "bytes": 75900,
+      "sha256": "74fa18fe3132a19b580e74788ea23d1a02cfb158ff5807c263d824e5317bdf1a"
     },
     "src/certify_c2.py": {
-      "bytes": 83827,
-      "sha256": "66de94fb451cfb32183955ddef4442df3bd96b3c61d330c2067baf88af83d87f"
+      "bytes": 87890,
+      "sha256": "939b03b25c1b7051c433403ace17427106bbba54d2a58050f2fb3bba0e852e04"
+    },
+    "src/check_rev1_thm4.py": {
+      "bytes": 12281,
+      "sha256": "03248886e073d4266b43fa483abdd7cb77c1883c9a9a4e9f4d552df655418a21"
     },
     "src/enum_contours_animals.cpp": {
       "bytes": 12565,
@@ -64,20 +68,20 @@
       "sha256": "720b2f69f0ada36bc4be52380abc731329a9510346bb9b7a8b9938d11d049431"
     },
     "src/verify_cert.py": {
-      "bytes": 14937,
-      "sha256": "a44a7b8c521070e421783286dee145079352df13d2863446d2948b846f5c4dd1"
+      "bytes": 18533,
+      "sha256": "706de8cfd32de8207c031cdc8ddd319150ce835a41c99889ac2332e86d06808b"
     },
     "trace/events.jsonl": {
-      "bytes": 3937,
-      "sha256": "a3f13c42f355a89d21ededccfc020dbe7d4278a42cec008c31495fbcae83cc1e"
+      "bytes": 4862,
+      "sha256": "02991be05fc0a5a09359dc2fc1c64ecae6bb34533cd756faf5f7d4a472207bdb"
     },
     "verify.sh": {
-      "bytes": 2019,
-      "sha256": "e066802612135e52a1cf7a2101c3699f3a036e70ae632067304ef264c9b94beb"
+      "bytes": 2128,
+      "sha256": "2d9e6680c1396ad4263eae8e78210ddb71c9f214aac78baaa4e25f1fdab24754"
     }
   },
   "problem_id": "PC-012300",
   "repo": "xiaohuang-6/ising-3d-c2-tilted-quantitative",
-  "tamper_tests_rejected": "16/16",
+  "tamper_tests_rejected": "19/19",
   "verify_command": "PYTHONDONTWRITEBYTECODE=1 bash verify.sh"
 }
