@@ -259,7 +259,9 @@ def certify_fp_and_bounds(em_exact: dict, m_exact_max: int, kraft: dict):
             beta_fp_fine = bq
             break
 
-    # Also compute naive Kotecky-Preiss threshold (C_0 = e * 11 = 29.90, a = 1, w = e^{-3 beta/4} as in 2611.16943v2!)
+    # Also compute our own illustrative Kotecky-Preiss benchmark from the qualitative form in
+    # arXiv:2611.16943v2 (w = e^{-3 beta/4}, a = 1; arXiv:2611.16943v2 gives NO numerical threshold!
+    # The value 6.70 comes from OUR choice of constants C_0 = 11e and degree bound 13):
     # 13 * sum_{m>=6} (e*11)^m * exp(-(3*beta/4 - 1)*m) <= 1  =>  need 3*beta/4 - 1 > ln(11*e) = 3.3979 => beta > 5.86!
     naive_kp_beta = F(0)
     C0_naive = arb(11) * arb(1).exp()
@@ -352,7 +354,8 @@ def certify_fp_and_bounds(em_exact: dict, m_exact_max: int, kraft: dict):
                 return bi
         raise AssertionError(f"beta0 not found for lambda={num}/{den}")
 
-    # Baseline LL26: 2^{64E} * binom(2a+16E,16E) with t = exp(-beta/64): 64 ln 2 + 16 t <= beta/4
+    # Our numerical evaluation of the weakened inequality 2^{64E} * binom(2a+16E,16E) at t = exp(-beta/64)
+    # from arXiv:2611.16943v2 cor:activities proof: 64 ln 2 + 16 t <= beta/4 (preprint gives NO numerical beta_0!).
     beta0_act_64 = None
     for bi in range(50, 400):
         b_arb = arb(bi)
@@ -416,8 +419,9 @@ def certify_fp_and_bounds(em_exact: dict, m_exact_max: int, kraft: dict):
         "beta_FP_exact": str(beta_fp_fine),
         "beta_FP_float": f"{float(beta_fp_fine):.2f}",
         "beta_FP_std": f"{float(beta_fp_fine/2):.3f}",
-        "naive_KP_beta_LL26": f"{float(naive_kp_beta):.2f}",
-        "naive_KP_gain_beta": f"{float(naive_kp_beta / beta_fp_fine):.3f}x",
+        "illustrative_KP_beta_est": f"{float(naive_kp_beta):.2f}",
+        "illustrative_KP_gain_est": f"{float(naive_kp_beta / beta_fp_fine):.3f}x",
+        "illustrative_KP_note": "Our illustrative estimate from the qualitative KP/weight form (using our C0=11e, a=1, w=exp(-3*beta/4), deg=13); arXiv:2611.16943v2 gives no numerical threshold.",
         "beta_mix_exact": str(beta_mix),
         "beta_mix_float": f"{float(beta_mix):.2f}",
         "beta_mix_std": f"{float(beta_mix/2):.3f}",
@@ -428,7 +432,8 @@ def certify_fp_and_bounds(em_exact: dict, m_exact_max: int, kraft: dict):
         "mix_table": mix_table,
         "cor_activities_comparison": {
             "exact_decay_condition": "lambda < 1/24",
-            "LL26_lambda_1_64_beta0": beta0_act_64,
+            "preprint_ineq_lambda_1_64_beta0_est": beta0_act_64,
+            "preprint_ineq_note": "Our numerical evaluation of 64*ln(2)+16*exp(-beta/64)<=beta/4 from the preprint's proof; arXiv:2611.16943v2 gives no numerical beta_0.",
             "sharp_lambda_1_64_beta0": beta0_act_64_sharp,
             "sharp_lambda_1_32_beta0": beta0_act_32,
             "sharp_lambda_1_26_beta0": beta0_act_26,
@@ -1214,8 +1219,10 @@ def certify_local_kasteleyn_11():
         "p_bub_edge_only_1orient": p_bub_3.str(30, radius=False),
         "c_minus_sublattice_1_9_p_2beta": (p_e1_add / 9).str(30, radius=False),
         "c_minus_beta_uniform_var_1_4_1_9_p_hex": (p_hex_total / 36).str(30, radius=False),
-        "bubble_sep_lb_slope11": (arb(2) + 2 * p_bub_3).str(30, radius=False),
+        "bubble_sep_lb_uncond_slope11": "2",
+        "bubble_sep_lb_cond_dimer_slope11": (arb(2) + 2 * p_bub_3).str(30, radius=False),
         "bubble_sep_ub_slope11": "12",
+        "finite_beta_density_note": "Certified zero-T dimer probabilities under mu_0. Unconditional: dimer-HMSOS >= (p_2beta/9)*log(1+e^{-2*beta}) for all beta>0, and Ising-Int in [(2-o_beta(1))e^{-6*beta}, (12+o_beta(1))e^{-6*beta}] for large beta. Conditional on uniform-in-n local convergence of finite-beta monotone-surface densities to mu_0 as beta->inf (not proved here): HMSOS-SOS, SOS-Int, and 2+2*p_bub.",
     }
 
 
@@ -1329,11 +1336,11 @@ def main():
         "beta_FP_xver": thm1_2_xver["beta_FP_float"],
         "beta_FP_xver_std": thm1_2_xver["beta_FP_std"],
         "beta_FP_ani": thm1_2_ani["beta_FP_float"],
-        "naive_KP_beta": thm1_2_xver["naive_KP_beta_LL26"],
+        "illustrative_KP_beta_est": thm1_2_xver["illustrative_KP_beta_est"],
         "beta_mix_xver": thm1_2_xver["beta_mix_float"],
         "beta_ms_b1": thm1_2_xver["beta_ms_b1_float"],
         "cor_act_lambda": "1/25",
-        "cor_act_gain_vs_LL26": thm1_2_xver["cor_activities_comparison"]["exponent_gain_1_25_vs_1_64"],
+        "cor_act_gain_vs_1_64": thm1_2_xver["cor_activities_comparison"]["exponent_gain_1_25_vs_1_64"],
         "cor_act_beta0_1_25": thm1_2_xver["cor_activities_comparison"]["sharp_lambda_1_25_beta0"],
         "cor_act_beta0_1_26": thm1_2_xver["cor_activities_comparison"]["sharp_lambda_1_26_beta0"],
         "cor_act_weakened_1_13_beta0": thm1_2_xver["cor_activities_comparison"]["weakened_lambda_1_13_beta0"],
@@ -1342,7 +1349,8 @@ def main():
         "p_hex_total_11": kast_11["p_hex_total"][:12],
         "c_minus_2beta_1_9_p": kast_11["c_minus_sublattice_1_9_p_2beta"][:12],
         "p_bub_edge_only_11": kast_11["p_bub_edge_only_1orient"][:12],
-        "bubble_sep_lb_11": kast_11["bubble_sep_lb_slope11"][:12],
+        "bubble_sep_lb_uncond_11": kast_11["bubble_sep_lb_uncond_slope11"],
+        "bubble_sep_lb_cond_dimer_11": kast_11["bubble_sep_lb_cond_dimer_slope11"][:12],
         "det_K_S4_pi2_11": kos_rows[0]["det_K_times_S4_over_pi2"][:12],
         "box_tilt_11_var_x0": box_audit["tilt_11_var_x0"],
         "box_flat_var_x0": box_audit["flat_var_x0"],

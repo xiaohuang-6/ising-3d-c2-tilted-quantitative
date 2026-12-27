@@ -145,11 +145,11 @@ def verify_all(dfs_data: dict, ani_data: dict, boxes_data: dict, cert: dict):
 
     # Check cor:activities exact-decay (exp(-beta*|D|), requires lambda < 1/24) AND weakened lambda = 1/13
     ca = t1["cor_activities_comparison"]
-    b0_ll = int(ca["LL26_lambda_1_64_beta0"])
+    b0_ll = int(ca["preprint_ineq_lambda_1_64_beta0_est"])
     req(bool(arb(64) * arb(2).log() + arb(16) * (-arb(b0_ll) / 64).exp() <= arb(b0_ll) / 4),
-        "LL26 lambda=1/64 threshold invalid")
+        "preprint_ineq lambda=1/64 estimate invalid")
     req(bool(arb(64) * arb(2).log() + arb(16) * (-arb(b0_ll - 1) / 64).exp() > arb(b0_ll - 1) / 4),
-        "LL26 lambda=1/64 threshold not minimal")
+        "preprint_ineq lambda=1/64 estimate not minimal")
 
     for key, num, den in [
         ("sharp_lambda_1_64_beta0", 1, 64),
@@ -229,7 +229,9 @@ def verify_all(dfs_data: dict, ani_data: dict, boxes_data: dict, cert: dict):
     req(bool(abs(arb(k11["c_minus_beta_uniform_var_1_4_1_9_p_hex"]) - p_hex / 36) < arb("1e-25")), "var lb wrong")
     p_bub = arb(k11["p_bub_edge_only_1orient"])
     req(bool(p_bub > 0), "p_bub must be > 0")
-    req(bool(abs(arb(k11["bubble_sep_lb_slope11"]) - (arb(2) + 2 * p_bub)) < arb("1e-25")), "bubble sep lb wrong")
+    req(k11["bubble_sep_lb_uncond_slope11"] == "2", "unconditional bubble sep lb != 2")
+    req(bool(abs(arb(k11["bubble_sep_lb_cond_dimer_slope11"]) - (arb(2) + 2 * p_bub)) < arb("1e-25")),
+        "conditional dimer bubble sep lb wrong")
 
     # 5. Finite tilted-Dobrushin box & cylinder invariants
     boxes = boxes_data["boxes"]
